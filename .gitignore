@@ -1,0 +1,30 @@
+# Composer
+vendor/
+composer.lock
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Uploads
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Session files
+sessions/
+
+# OS
+Thumbs.db
