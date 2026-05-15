@@ -18,8 +18,22 @@ $logger = new Logger($db);
 
 // Get request method and path
 $method = $_SERVER['REQUEST_METHOD'];
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$path = str_replace('/Sources/public', '', $path); // Adjust for your deployment path
+$requestUri = $_SERVER['REQUEST_URI'];
+
+// Remove query string
+$path = parse_url($requestUri, PHP_URL_PATH);
+
+// Handle different base paths
+if (strpos($path, '/Sources/public') === 0) {
+    $path = str_replace('/Sources/public', '', $path);
+} elseif (strpos($path, '/public') === 0) {
+    $path = str_replace('/public', '', $path);
+}
+
+// Default to home if empty
+if (empty($path) || $path === '/') {
+    $path = '/';
+}
 
 // Simple routing
 switch (true) {
@@ -55,7 +69,29 @@ switch (true) {
     // 404
     default:
         http_response_code(404);
-        echo "<h1>404 - Page Not Found</h1>";
+        ?>
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>404 - Not Found</title>
+            <style>
+                body { font-family: Arial, sans-serif; background: #f5f5f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+                .container { text-align: center; }
+                h1 { font-size: 48px; color: #e74c3c; margin: 0; }
+                p { color: #666; }
+                a { color: #3498db; text-decoration: none; }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <h1>404</h1>
+                <p>Page Not Found</p>
+                <p>Requested path: <?php echo htmlspecialchars($path); ?></p>
+                <a href="/">Go Home</a>
+            </div>
+        </body>
+        </html>
+        <?php
         break;
 }
 
@@ -97,12 +133,12 @@ function handleHome(Auth $auth): void
                 <nav>
                     <h1>📋 Intranet CMS</h1>
                     <div>
-                        <a href="/Sources/public/">Home</a>
+                        <a href="/">Home</a>
                         <?php if ($isAuthenticated): ?>
-                            <a href="/Sources/public/dashboard">Dashboard</a>
-                            <a href="/Sources/public/logout">Logout</a>
+                            <a href="/dashboard">Dashboard</a>
+                            <a href="/logout">Logout</a>
                         <?php else: ?>
-                            <a href="/Sources/public/login">Login</a>
+                            <a href="/login">Login</a>
                         <?php endif; ?>
                     </div>
                 </nav>
@@ -114,9 +150,9 @@ function handleHome(Auth $auth): void
                 <h2>Welcome to Your Intranet CMS</h2>
                 <p>Manage content, collaborate with your team, and organize internal documents</p>
                 <?php if (!$isAuthenticated): ?>
-                    <a href="/Sources/public/login" class="btn">Login to Get Started</a>
+                    <a href="/login" class="btn">Login to Get Started</a>
                 <?php else: ?>
-                    <a href="/Sources/public/dashboard" class="btn">Go to Dashboard</a>
+                    <a href="/dashboard" class="btn">Go to Dashboard</a>
                 <?php endif; ?>
             </div>
 
@@ -198,11 +234,11 @@ function handleLogin(Auth $auth, Logger $logger, Database $db): void
     if ($auth->login($username, $password)) {
         $userId = $auth->getUserId();
         $logger->logLogin($userId);
-        header('Location: /Sources/public/dashboard');
+        header('Location: /dashboard');
         exit;
     }
 
-    header('Location: /Sources/public/login?error=1');
+    header('Location: /login?error=1');
     exit;
 }
 
@@ -213,7 +249,7 @@ function handleLogout(Auth $auth, Logger $logger): void
         $logger->logLogout($userId);
     }
     $auth->logout();
-    header('Location: /Sources/public/');
+    header('Location: /');
     exit;
 }
 
@@ -252,7 +288,7 @@ function handleDashboard(Auth $auth, Database $db): void
                     <h1>📋 Dashboard</h1>
                     <div>
                         <span>Welcome, <?php echo htmlspecialchars($user['full_name'] ?? $user['username']); ?> (<?php echo $user['role']; ?>)</span>
-                        <a href="/Sources/public/logout">Logout</a>
+                        <a href="/logout">Logout</a>
                     </div>
                 </nav>
             </div>
@@ -316,7 +352,7 @@ function handlePages(Auth $auth, Database $db, string $method): void
 function requireAuth(Auth $auth): void
 {
     if (!$auth->isAuthenticated()) {
-        header('Location: /Sources/public/login');
+        header('Location: /login');
         exit;
     }
 }
