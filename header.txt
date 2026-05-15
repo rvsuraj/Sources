@@ -1,0 +1,13 @@
+ <div class="header text-center p-3 mb-4" style="background-color: #f8f9fa; border-bottom: 0px solid #dee2e6;">
+  <h1 style="display: flex; justify-content: center; align-items: center; font-size: 3em; font-weight: bold; text-align: center;">
+  <img src="images/insider_128x128.png" alt="Insider Icon" style="height: 70px; margin-right: 20px;">
+  The Insider - 
+      <span style="margin-left: 20px; display: flex; align-items: center; font-size: 0.9em; ">
+      <span style="color: red;">M</span>edical 
+      <span style="color: red;">T</span>rust 
+      <span style="color: red;">H</span>ospital
+      <img src="images/icon.png" alt="Medical Trust Hospital Icon" style="height: 90px; margin-left: 20px;">
+    </span>
+  </h1>
+   <p class="mb-0">"Internal Web Portal for Hospital Communications & Updates,"</p>
+</div>
